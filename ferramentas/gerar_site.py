@@ -414,7 +414,7 @@ def ecossistema(r, b, claro=True):
   <div class="wrap ecossistema">
     <div class="revelar">
       <span class="rotulo rotulo--linha">{t('Ecossistema Beiramar', 'The Beiramar ecosystem')}</span>
-      <h2 class="titulo" style="margin:22px 0 28px">{t('Por trás da Private, <em class="sem-quebra">45 anos</em> de Beiramar.', 'Behind Private, <em class="sem-quebra">45 years</em> of Beiramar.')}</h2>
+      <h2 class="titulo" style="margin:22px 0 28px">{t('Por trás da Private, <em class="sem-quebra"><span class="contador" data-alvo="45">45</span> anos</em> de Beiramar.', 'Behind Private, <em class="sem-quebra"><span class="contador" data-alvo="45">45</span> years</em> of Beiramar.')}</h2>
       <p class="lead">{t('A Beiramar Private é a frente de alto padrão da Beiramar Imóveis, que integra o Grupo Beiramar: um ecossistema que une imobiliária, gestão de ativos, investment banking e incorporação. Para quem compra ou investe, isso significa solidez, informação e suporte em cada etapa.', 'Beiramar Private is the luxury division of Beiramar Imóveis, part of Grupo Beiramar: an ecosystem that brings together brokerage, asset management, investment banking and real estate development. For buyers and investors, this means solidity, market intelligence and support at every step.')}</p>
       <a href="{GRUPO}" class="btn btn-claro" target="_blank" rel="noopener" style="margin-top:36px">{t('Conheça o Grupo Beiramar', 'Discover Grupo Beiramar')} {seta()}</a>
     </div>
@@ -424,11 +424,27 @@ def ecossistema(r, b, claro=True):
 """
 
 
+def contador(html_txt):
+    """Envolve os números-indicadores em <span class="contador"> para a animação de contagem (js/private.js).
+    O valor final fica no HTML, então o número aparece certo sem JavaScript e para o Google.
+    Anos (2026) e ordinais (1º) ficam de fora."""
+    import re
+
+    def troca(m):
+        bruto = m.group(0)
+        alvo = int(re.sub(r"[.,]", "", bruto))
+        if len(bruto) == 4 and 1900 <= alvo <= 2100:
+            return bruto
+        return f'<span class="contador" data-alvo="{alvo}">{bruto}</span>'
+    return re.sub(r"(?<![\d.,º°])\d{1,3}(?:[.,]\d{3})+(?![\dº°])|(?<![\d.,º°])\d+(?![\d.,º°])", troca, html_txt)
+
+
 def numeros(r, b):
     n = numeros_dados()
-    itens = "".join(f'<div class="numeros__item revelar"><p>{e(a)}</p><span class="bloco-preto">{e(c)}</span></div>' for a, c in n["itens"])
+    itens = "".join(f'<div class="numeros__item revelar"><p>{contador(e(a))}</p><span class="bloco-preto">{contador(e(c))}</span></div>' for a, c in n["itens"])
     fonte = f'<p class="numeros__fonte">{t("Fonte", "Source")}: {e(n["fonte"])}</p>' if n.get("fonte") else ""
-    destaque = t('O Noroeste<br>já vendeu <em>94%</em> do que lançou.', 'Noroeste<br>has already sold <em>94%</em> of everything launched.')
+    destaque = t('O Noroeste<br>já vendeu <em><span class="contador contador--grande" data-alvo="94">94</span>%</em> do que lançou.',
+                 'Noroeste<br>has already sold <em><span class="contador contador--grande" data-alvo="94">94</span>%</em> of everything launched.')
     return f"""<section class="secao claro" id="numeros">
   <div class="wrap numeros">
     <div class="revelar">
@@ -490,7 +506,7 @@ def pagina_inicio():
   <span class="rotulo">Plano Piloto · Brasília</span>
   <h3>{e(nome_home(slug))}</h3>
   <p>{e(reg['subtitulo'])}</p>
-  <span class="regiao__rodape"><span>{qtd} {t('empreendimentos', 'properties')}</span>{seta()}</span>
+  <span class="regiao__rodape"><span>{contador(str(qtd))} {t('empreendimentos', 'properties')}</span>{seta()}</span>
 </a>"""
     jsonld = json.dumps({
         "@context": "https://schema.org", "@type": "RealEstateAgent", "name": "Beiramar Private",
@@ -519,7 +535,7 @@ def pagina_inicio():
     </div>
     <div class="hero__rodape">
       <dl class="hero__dados">
-        <div><dt>{t('Empreendimentos', 'Properties')}</dt><dd>{len(lista)} {t('selecionados', 'selected')}</dd></div>
+        <div><dt>{t('Empreendimentos', 'Properties')}</dt><dd>{contador(str(len(lista)))} {t('selecionados', 'selected')}</dd></div>
         <div><dt>{t('Regiões', 'Neighborhoods')}</dt><dd>{t('Noroeste e Sudoeste', 'Noroeste and Sudoeste')}</dd></div>
       </dl>
       <a href="#sobre" class="rolar"><span></span>{t('Role', 'Scroll')}</a>
@@ -633,7 +649,7 @@ def pagina_regiao(slug):
       </div>
     </div>
     <div class="hero__rodape">
-      <dl class="hero__dados"><div><dt>{t('Empreendimentos', 'Properties')}</dt><dd>{len(lista)} {t('selecionados', 'selected')}</dd></div><div><dt>{t('Região', 'Neighborhood')}</dt><dd>{e(reg['nome'])}</dd></div></dl>
+      <dl class="hero__dados"><div><dt>{t('Empreendimentos', 'Properties')}</dt><dd>{contador(str(len(lista)))} {t('selecionados', 'selected')}</dd></div><div><dt>{t('Região', 'Neighborhood')}</dt><dd>{e(reg['nome'])}</dd></div></dl>
       <a href="#sobre" class="rolar"><span></span>{t('Role', 'Scroll')}</a>
     </div>
   </div>

@@ -381,6 +381,10 @@ em,.serif{
   display:inline-block;background:var(--preto);color:var(--branco);
   padding:.55em .9em .6em;font-size:clamp(22px,2.4vw,34px);font-weight:500;line-height:1.2;letter-spacing:-.02em;
 }
+/* Big numbers: contagem animada (js/private.js). Algarismos de largura fixa e caixa
+   travada no tamanho final, para o texto ao redor não pular durante a contagem. */
+.contador{display:inline-block;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+em .contador{font-feature-settings:"tnum" 1}
 .numeros__fonte{margin-top:8px;font-size:12.5px;color:#7A7C7F}
 @media(max-width:900px){.numeros{grid-template-columns:1fr}}
 
