@@ -50,6 +50,55 @@
     revelar.forEach(function (el) { io.observe(el); });
   } else revelar.forEach(function (el) { el.classList.add('visivel'); });
 
+  /* ---------- big numbers: contagem animada dos indicadores ----------
+     O HTML já traz o valor final (sem JavaScript, para o Google e para quem
+     prefere menos movimento). Aqui o número volta a zero e conta até o valor
+     quando entra na tela, uma vez só. A largura fica travada para o texto
+     ao redor não se mexer durante a contagem. */
+  var contadores = document.querySelectorAll('.contador');
+  var reduzir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (contadores.length && !reduzir && 'IntersectionObserver' in window && window.requestAnimationFrame) {
+    var formatar = function (n, sep) {
+      var s = String(n);
+      return sep ? s.replace(/\B(?=(\d{3})+(?!\d))/g, sep) : s;
+    };
+    var contar = function (el) {
+      var alvo = +el.getAttribute('data-alvo');
+      var sep = el.getAttribute('data-sep');
+      var grande = el.classList.contains('contador--grande');
+      var dur = grande ? 2400 : Math.min(2200, 1300 + String(alvo).length * 150);
+      var inicio = null;
+      el.classList.add('contando');
+      var passo = function (agora) {
+        if (inicio === null) inicio = agora;
+        var p = Math.min(1, (agora - inicio) / dur);
+        var suave = p === 1 ? 1 : 1 - Math.pow(2, -10 * p); /* desacelera no fim */
+        el.textContent = formatar(Math.round(alvo * suave), sep);
+        if (p < 1) requestAnimationFrame(passo);
+        else el.classList.remove('contando');
+      };
+      requestAnimationFrame(passo);
+    };
+    var ioNum = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        ioNum.unobserve(en.target);
+        /* espera a entrada do bloco (.revelar) antes de começar a contar */
+        setTimeout(function () { contar(en.target); }, en.target.closest('.revelar') ? 250 : 0);
+      });
+    }, { threshold: 0.5 });
+    var preparar = function () {
+      contadores.forEach(function (el) {
+        var m = el.textContent.match(/\d([.,])\d{3}/);
+        el.setAttribute('data-sep', m ? m[1] : '');
+        el.style.minWidth = el.getBoundingClientRect().width + 'px'; /* medida com as fontes já carregadas */
+        el.textContent = '0';
+        ioNum.observe(el);
+      });
+    };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(preparar); else preparar();
+  }
+
   /* ---------- filtros por região ---------- */
   document.querySelectorAll('[data-filtros]').forEach(function (grupo) {
     var alvo = document.getElementById(grupo.getAttribute('data-filtros'));
